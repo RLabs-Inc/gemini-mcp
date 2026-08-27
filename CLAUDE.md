@@ -94,7 +94,13 @@ This project is an MCP (Model Context Protocol) server that connects Claude to G
     - `gemini-check-research`: Check research status and get results
     - `gemini-research-followup`: Ask follow-up questions on completed research
     - Note: Research typically takes 5-20 minutes, max 60 minutes
-    - Full response saved to `GEMINI_OUTPUT_DIR` as JSON
+    - Full response saved to `GEMINI_OUTPUT_DIR` as JSON. The file carries `outputs` (derived: one
+      text item with the whole report and `url_citation` annotations, the pre-June-2026 shape) plus
+      the raw Interactions `steps[]` and `rawInteraction`. Do not read `output_text`: it only covers
+      the last `model_output` step and long reports span several.
+    - Every `gemini-check-research` call that finds the task completed writes a new timestamped file.
+      The server does not poll in the background and the name is timestamped, so callers poll
+      with `gemini-check-research` rather than watching the directory.
 
 18. **Image Analysis** (`image-analyze.ts`): *Community contribution by @acreeger*
     - `gemini-analyze-image`: Analyze images with object detection and bounding boxes
@@ -110,7 +116,7 @@ This project is an MCP (Model Context Protocol) server that connects Claude to G
 |----------|----------|---------|-------------|
 | `GEMINI_API_KEY` | Yes | - | Google Gemini API key |
 | `GEMINI_MODEL` | No | - | Override model for init test |
-| `GEMINI_PRO_MODEL` | No | `gemini-3-pro-preview` | Pro model (Gemini 3) |
+| `GEMINI_PRO_MODEL` | No | `gemini-3.1-pro-preview` | Pro model (Gemini 3.1) |
 | `GEMINI_FLASH_MODEL` | No | `gemini-3-flash-preview` | Flash model (Gemini 3) |
 | `GEMINI_IMAGE_MODEL` | No | `gemini-3-pro-image-preview` | Image model (Nano Banana Pro) |
 | `GEMINI_VIDEO_MODEL` | No | `veo-2.0-generate-001` | Video model |
